@@ -358,14 +358,6 @@ machines["Precise Auto-Assembler MT-3662"] = {
     }},
 };
 
-machines["Fluid Shaper"] = {
-    overclocker: StandardOverclocker.onlyNormal(),
-    speed: 3,
-    power: 0.8,
-    parallels: (recipe, choices) => (recipe.voltageTier + 1) * (2 + 3 * choices.widthExpansion),
-    choices: {widthExpansion: {description: "Width Expansion", max: 6}},
-    info: "Assuming running at max speed.",
-};
 
 machines["Zyngen"] = {
     overclocker: StandardOverclocker.onlyNormal(),
@@ -1313,12 +1305,6 @@ machines["Cryogenic Freezer"] = {
     parallels: 8,
 };
 
-machines["COMET - Compact Cyclotron"] = {
-    overclocker: StandardOverclocker.onlyNormal(),
-    speed: 1,
-    power: 1,
-    parallels: 1,
-};
 
 machines["Zhuhai Fishing Port"] = {
     overclocker: StandardOverclocker.onlyNormal(),
