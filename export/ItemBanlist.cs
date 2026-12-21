@@ -10,7 +10,6 @@
             {("Forestry", "beePrincessGE"), null},
             {("Forestry", "beeQueenGE"), null},
             {("Forestry", "caterpillarGE"), null},
-            {("Forestry", "pollenFertile"), null},
             {("ForbiddenMagic", "MobCrystal"), null},
             {("IC2", "itemCropSeed"), null},
             {("TConstruct", "ArrowAmmo"), null},
