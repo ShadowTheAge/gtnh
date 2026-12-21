@@ -5,7 +5,7 @@ This document explains how to export and process data for the GTNH Calculator.
 ## Prerequisites
 
 - Java Development Kit (modern versions might not work, jdk 8 can be downloaded [here](https://www.openlogic.com/openjdk-downloads) for example, or otherwise refer to [GTNH development](https://gtnh.miraheze.org/wiki/Development))
-- .NET SDK 8.0 or later
+- .NET SDK 10.0 or later
 - Minecraft with GTNH modpack installed
 
 ## Step 1: Export Data from Minecraft
