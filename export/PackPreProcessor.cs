@@ -109,7 +109,12 @@ namespace Source
 
         private static void ProcessAspects(Repository repository)
         {
-            var aspects = repository.items.Where(x => x.damage == 0 && x.unlocalizedName == "item.aspect").ToDictionary(x => x.name);
+            var aspectItems = repository.items.Where(x => x.damage == 0 && x.unlocalizedName == "item.aspect").ToList();
+            var duplicateNames = aspectItems.GroupBy(x => x.name).Where(g => g.Count() > 1).Select(g => $"{g.Key} x{g.Count()}").ToList();
+            if (duplicateNames.Count > 0)
+                throw new InvalidOperationException("Thaumcraft aspect items have duplicate names (" + string.Join(", ", duplicateNames) +
+                    "). The player in the export world had not discovered the aspects: read the creative Thaumonomicon before running /nesql, then export again.");
+            var aspects = aspectItems.ToDictionary(x => x.name);
             var crafter = repository.items.First(x => x.name == "Alchemical Furnace");
             var recipeType = new RecipeType
             {
