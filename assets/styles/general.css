@@ -143,6 +143,9 @@ input::placeholder {
 
     background-image: url('./../../data/atlas.webp');
     background-position: var(--pos-x) var(--pos-y);
+    -webkit-touch-callout: none; /* long tap is right click, not the iOS callout */
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 item-icon {

@@ -32,19 +32,7 @@ export class IconBox extends HTMLElement
     {
         super();
         
-        this.addEventListener("mouseenter", () => {
-            const obj = this.GetDisplayObject();
-            if (obj) {
-                const actionType = this.getAttribute('data-action');
-                const actionText = actionType ? actions[actionType] : undefined;
-                ShowTooltip(this, {
-                    goods: obj,
-                    action: actionText ?? "Left/Right click to view Production/Consumption for this item"
-                });
-                
-                this.UpdateHighlightStyle();
-            }
-        });
+        this.addEventListener("mouseenter", () => this.ShowItemTooltip());
         
         this.addEventListener("mouseleave", () => {
             highlightStyle.textContent = '';
@@ -53,6 +41,20 @@ export class IconBox extends HTMLElement
         this.addEventListener('contextmenu', this.RightClick);
         this.addEventListener('click', this.LeftClick);
         this.UpdateIconId();
+    }
+
+    ShowItemTooltip() {
+        const obj = this.GetDisplayObject();
+        if (obj) {
+            const actionType = this.getAttribute('data-action');
+            const actionText = actionType ? actions[actionType] : undefined;
+            ShowTooltip(this, {
+                goods: obj,
+                action: actionText ?? "Left/Right click to view Production/Consumption for this item"
+            });
+
+            this.UpdateHighlightStyle();
+        }
     }
 
     private StartOredictCycle(oredict: OreDict) {
@@ -167,4 +169,71 @@ export class IconBox extends HTMLElement
 }
 
 customElements.define("item-icon", IconBox);
+
+// Touch input for item icons (mouse input is unchanged):
+// - tap on an icon whose tooltip is not shown: show the tooltip (acts as hover)
+// - tap on an icon whose tooltip is already shown: normal click
+// - long tap: right click
+// Listeners run in the capture phase so they come before the icon's own and the page-wide handlers.
+const LONG_TAP_MS = 500;
+let tooltipWasOnIcon = false;    // tooltip state at pointerdown, before the browser's emulated mouseenter
+let longTapTimer = 0;
+let longTapFired = false;
+
+function IconOf(target: EventTarget | null): IconBox | null {
+    return target instanceof Element ? target.closest("item-icon") as IconBox | null : null;
+}
+
+function CancelLongTap() {
+    window.clearTimeout(longTapTimer);
+    longTapTimer = 0;
+}
+
+document.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "touch")
+        return;
+    const icon = IconOf(e.target);
+    longTapFired = false;
+    CancelLongTap();
+    if (!icon)
+        return;
+    tooltipWasOnIcon = IsHovered(icon);
+    // Android fires a native contextmenu on long press; iOS Safari does not, so emulate it.
+    longTapTimer = window.setTimeout(() => {
+        longTapTimer = 0;
+        longTapFired = true;
+        icon.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY }));
+    }, LONG_TAP_MS);
+}, true);
+
+document.addEventListener("pointerup", CancelLongTap, true);
+document.addEventListener("pointercancel", CancelLongTap, true);
+
+document.addEventListener("contextmenu", (e) => {
+    if (!e.isTrusted || !IconOf(e.target))
+        return;
+    if (longTapFired) {
+        // Native long-press menu after our emulated one: drop the duplicate.
+        e.preventDefault();
+        e.stopImmediatePropagation();
+    } else if (longTapTimer) {
+        // Native long-press arrived first: use it instead of the emulated one.
+        CancelLongTap();
+        longTapFired = true;
+    }
+}, true);
+
+document.addEventListener("click", (e) => {
+    if ((e as PointerEvent).pointerType !== "touch")
+        return;
+    const icon = IconOf(e.target);
+    if (!icon)
+        return;
+    if (longTapFired || !tooltipWasOnIcon) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (!longTapFired && !IsHovered(icon))
+            icon.ShowItemTooltip();
+    }
+}, true);
 console.log("Registered custom element: item-icon");
