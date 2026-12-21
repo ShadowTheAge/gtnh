@@ -222,12 +222,9 @@ machines["Large Electric Compressor"] = {
 
 machines["Hot Isostatic Pressurization Unit"] = {
     overclocker: StandardOverclocker.onlyNormal(),
-    // TODO: 250% faster/slower than singleblock machines of the same voltage
-    speed: 2.5,
-    // TODO: 75%/110%
-    power: 0.75,
-    // TODO: 4/1 per voltage tier
-    parallels: (recipe) => (recipe.voltageTier + 1) * 4,
+    speed: 3.5, // 40% when overheated
+    power: 0.75, // 110% when overheated
+    parallels: (recipe) => (recipe.voltageTier + 1) * 4, // 1 per voltage tier when overheated
     excludesRecipe: makeCompressorRecipeExcluder(1),
     info: "Assumes it is not overheated"
 };
@@ -453,7 +450,7 @@ let PipeFluidCasingTierChoice: Choice = {
 machines["Industrial Autoclave"] = {
     overclocker: StandardOverclocker.onlyNormal(),
     speed: (recipe, choices) => 1.25 + choices.coilTier * 0.25,
-    power: (recipe, choices) => (11 - choices.pipeFluidCasingTier) / 12,
+    power: (recipe, choices) => 1 - 0.16 / 3 * (choices.pipeFluidCasingTier + 1),
     parallels: (recipe, choices) => choices.pipeCasingTier * 12 + 12,
     choices: {coilTier: CoilTierChoice, pipeCasingTier: PipeItemCasingTierChoice, pipeFluidCasingTier:PipeFluidCasingTierChoice},
 };
@@ -511,8 +508,9 @@ machines["Exothermic Hearth"] = {
     overclocker: makeEbfOverclocker,
     speed: 1,
     power: ebfPower,
-    parallels: 256,
+    parallels: 512, // 256, multiplied up to 2x while heated
     choices: {coilTier: CoilTierChoice},
+    info: "Assumes max parallel multiplier (2x after heating up)",
 };
 
 machines["Big Barrel Brewery"] = {
@@ -554,7 +552,7 @@ machines["Oil Cracking Unit"] = {
 machines["Mega Oil Cracker"] = {
     overclocker: StandardOverclocker.onlyNormal(),
     speed: 1,
-    power: (recipe, choices) => 1 - Math.min(0.5, (choices.coilTier + 1) * 0.1),
+    power: (recipe, choices) => Math.pow(0.9, choices.coilTier + 1),
     parallels: 256,
     choices: {coilTier: CoilTierChoice},
 };
@@ -583,16 +581,17 @@ machines["Distillation Tower"] = {
 
 machines["Dangote Distillus"] = {
     overclocker: StandardOverclocker.onlyNormal(),
-    speed: (recipe, choices) => IsRecipeType(recipe, "Distillation Tower") ? 3.5 : 2,
-    power: (recipe, choices) => IsRecipeType(recipe, "Distillation Tower") ? 1 : 0.85,
+    speed: (recipe, choices) => IsRecipeType(recipe, "Distillation Tower") ? 3 : 2,
+    power: (recipe, choices) => IsRecipeType(recipe, "Distillation Tower") ? 1 : 0.15,
     parallels: (recipe, choices) => IsRecipeType(recipe, "Distillation Tower") ? 12 : (recipe.voltageTier + 1) * 8,
 };
 
 machines["Mega Distillation Tower"] = {
     overclocker: StandardOverclocker.onlyNormal(),
-    speed: 1,
-    power: 1,
-    parallels: 256,
+    speed: (recipe, choices) => IsRecipeType(recipe, "Distillation Tower") ? 1.5 : 2,
+    power: (recipe, choices) => IsRecipeType(recipe, "Distillation Tower") ? 0.9 : 0.5,
+    parallels: (recipe, choices) => IsRecipeType(recipe, "Distillation Tower") ? 256 : 1024,
+    info: "Distillery mode assumes max tower height",
 };
 
 machines["Electric Implosion Compressor"] = {
@@ -751,8 +750,8 @@ machines["Industrial Sledgehammer"] = {
     overclocker: StandardOverclocker.onlyNormal(),
     speed: 2,
     power: 1,
-    parallels: (recipe, choices) => (recipe.voltageTier + 1) * (choices.anvilTier + 1) * 8,
-    choices: {anvilTier: {description: "Anvil Tier", choices: ["T1 - Vanilla", "T2 - Steel", "T3 - Dark Steel / Thaumium", "T4 - Void Metal"]}},
+    parallels: (recipe, choices) => (recipe.voltageTier + 1) * (choices.solenoidTier + 2) * 6,
+    choices: {solenoidTier: SolenoidTierChoice},
 };
 
 machines["Nuclear Reactor"] = {
@@ -798,14 +797,11 @@ machines["Hyper-Intensity Laser Engraver"] = {
     choices: {laserAmperage: {description: "Laser Amperage", min: 1}},
 };
 
-let precisionLatheParallels:number[] = [1, 1, 2, 4, 8, 12, 16, 32];
-let precisionLatheSpeed:number[] = [0.75, 0.8, 0.9, 1, 1.5, 2, 3, 4];
-
 machines["Industrial Precision Lathe"] = {
     overclocker: StandardOverclocker.onlyNormal(),
-    speed: (recipe, choices) => ((precisionLatheSpeed[choices.itemPipeCasings] + recipe.voltageTier + 1) / 4),
+    speed: 4,
     power: 0.8,
-    parallels: (recipe, choices) => precisionLatheParallels[choices.itemPipeCasings] + (recipe.voltageTier + 1) * 2,
+    parallels: (recipe, choices) => (choices.itemPipeCasings + 1) * 8,
     choices: {itemPipeCasings:PipeItemCasingTierChoice}
 };
 
@@ -919,7 +915,7 @@ machines["Neutronium Compressor"] = {
 
 machines["Amazon Warehousing Depot"] = {
     overclocker: StandardOverclocker.onlyNormal(),
-    speed: (recipe, choices) => choices.tier + 1,
+    speed: (recipe, choices) => choices.tier + 2,
     power: 0.75,
     parallels: (recipe) => (recipe.voltageTier + 1) * 16,
     choices: {tier: PipeItemCasingTierChoice},
@@ -1191,7 +1187,7 @@ machines["Large Thermal Refinery"] = {
     overclocker: StandardOverclocker.onlyNormal(),
     speed: (recipe, choices) => 2.5 * (1 + (choices.coilTier + 1) * 0.05),
     power: (recipe, choices) => 0.8 * Math.pow(0.95, choices.coilTier + 1),
-    parallels: (recipe, choices) => (recipe.voltageTier + 1) * 8 + (choices.solenoidTier + 1) * 2,
+    parallels: (recipe, choices) => (recipe.voltageTier + 1) * 8 + (choices.solenoidTier + 2) * 2,
     choices: {solenoidTier: SolenoidTierChoice, coilTier: CoilTierChoice},
 };
 
@@ -1214,11 +1210,11 @@ machines["Vacuum Freezer"] = {
 
 machines["Endothermic Fridge"] = {
     overclocker: (recipe, choices) => StandardOverclocker.perfectThenNormal(choices.coolant),
-    speed: 1,
+    speed: 1.5, // speed bonus up to 1.5x after cooling down
     power: 1,
     parallels: 256,
-    choices: {coolant: {description: "Coolant", choices: ["No Coolant", "Molten SpaceTime", "Spatially Enlarged Fluid", "Molten Eternity"]}},
-    info: "Coolant calculation not implemented.",
+    choices: {coolant: {description: "Coolant", choices: ["No Coolant", "Molten Infinity", "Molten SpaceTime", "Molten Eternity"]}},
+    info: "Assumes max speed bonus. Coolant consumption not calculated.",
 };
 
 machines["Industrial Wire Factory"] = {
@@ -1267,8 +1263,8 @@ machines["Alloy Blast Smelter"] = {
 
 machines["Mega Alloy Blast Smelter"] = {
     overclocker: StandardOverclocker.onlyNormal(),
-    speed: (recipe, choices) => Math.max(1, 1 - 0.05 * (choices.coilTier - 3)),
-    power: (recipe, choices) => Math.pow(0.95, choices.coilTier - recipe.voltageTier),
+    speed: (recipe, choices) => 1 / (1 - 0.05 * Math.max(0, choices.coilTier - 3)), // -5% recipe time per coil tier above TPV
+    power: (recipe, choices) => Math.pow(0.95, Math.max(0, choices.coilTier - (recipe.recipe?.gtRecipe?.voltageTier ?? 0))), // -5% EU per coil tier above recipe tier
     parallels: 256,
     choices: {coilTier: CoilTierChoice},
     info: "Assumes matching glass tier.",
@@ -1277,7 +1273,7 @@ machines["Mega Alloy Blast Smelter"] = {
 machines["Industrial Coke Oven"] = {
     overclocker: StandardOverclocker.onlyNormal(),
     speed: 1,
-    power: (recipe, choices) => 0.98 ** (choices.coilTier - 1), // -2% multiplicatively
+    power: (recipe, choices) => 0.98 ** (choices.coilTier + 1), // -2% per coil tier, Cupronickel = tier 1
     parallels: (recipe, choices) => {
         let tier = choices.casingType == 1;
         let base = tier ? 32 : 16;
@@ -1300,9 +1296,9 @@ machines["Industrial Coke Oven"] = {
 
 machines["Cryogenic Freezer"] = {
     overclocker: StandardOverclocker.onlyNormal(),
-    speed: 2.2,
+    speed: 3,
     power: 0.9,
-    parallels: 8,
+    parallels: 16,
 };
 
 
@@ -1396,8 +1392,8 @@ machines["Spinmatron-2737"] = {
 
 machines["Utupu-Tanuri"] = {
     overclocker: (recipe, choices) => StandardOverclocker.perfectThenNormal(Math.floor(choices.heatIncrements / 2)),
-    speed: (recipe, choices) => 2.2 * Math.pow(1.05, choices.heatIncrements),
-    power: 0.5,
+    speed: 2.2,
+    power: (recipe, choices) => 0.5 * Math.pow(0.95, choices.heatIncrements), // -5% EU per 900K above recipe heat
     parallels: 4,
     choices: {heatIncrements: {description: "Heat Difference Tiers", min: 0}},
     info: "Extracting heat difference from the recipe is not implemented.",
