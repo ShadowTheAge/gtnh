@@ -237,6 +237,9 @@ function DisplayNkeRange(nke:number):string {
     return "Kinetic energy: "+min+" - "+max+" MeV";
 }
 
+// Same as GT NEI: shown tier is the stored value + 1
+const ChemPlantCasingNames = ["Bronze", "Steel", "Aluminium", "Stainless Steel", "Titanium", "Tungstensteel", "Laurenium", "Botmium"];
+
 function MetadataToString(metadata:GtRecipeMetadata, recipe:Recipe):string | null {
     switch (metadata.key) {
         case "low_gravity": return metadata.value == 1 ? "Requires low gravity" : null;
@@ -252,6 +255,7 @@ function MetadataToString(metadata:GtRecipeMetadata, recipe:Recipe):string | nul
         case "recycle": return metadata.value == 1 ? "Recycle recipe" : null;
         case "coil_heat": return DisplayHeatRequired(metadata.value, recipe);
         case "nke_range": return DisplayNkeRange(metadata.value);
+        case "chemplant_casing_tier": return `Casing tier: ${metadata.value + 1} - ${ChemPlantCasingNames[metadata.value] ?? "?"}`;
         default: return `${metadata.key}: ${formatAmount(metadata.value)}`;
     }
 }
