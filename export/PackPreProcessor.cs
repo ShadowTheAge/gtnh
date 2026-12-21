@@ -94,7 +94,10 @@ namespace Source
                 foreach (var i in item)
                 {
                     if (GetSingleBlockVoltageTier(i, out var tier))
-                        sb[tier] = i;
+                    {
+                        if (i.craftable)
+                            sb[tier] = i;
+                    }
                     else
                         mb.Add(i);
                 }

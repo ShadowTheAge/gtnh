@@ -353,6 +353,14 @@ namespace Source
                     v.touched = true;
             }
 
+            // Machines are kept even when no recipe uses them (so they get a proper id and icon);
+            // PackPreProcessor drops uncraftable singleblocks (creative-only tiers like the UXV/MAX Circuit Assembler).
+            foreach (var (_, v) in items)
+                if (v != null) v.craftable = v.touched;
+            foreach (var recipeType in recipeTypes)
+                foreach (var crafter in recipeType.crafters)
+                    if (crafter != null) crafter.touched = true;
+
             foreach (var item in generator.GetTableContents(item))
             {
                 var itemData = items[item.Id];

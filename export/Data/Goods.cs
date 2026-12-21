@@ -53,6 +53,7 @@ namespace Source.Data
         public int stackSize;
         public int damage;
         [NonSerialized] public bool touched;
+        [NonSerialized] public bool craftable; // used in some recipe (not only listed as a machine)
         public List<ItemAspect> aspects = new List<ItemAspect>();
         public void GenerateId()
         {
