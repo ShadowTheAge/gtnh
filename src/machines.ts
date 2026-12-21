@@ -163,10 +163,29 @@ const singleBlockMachineWith22Overclock:Machine = {
     parallels: 1,
 };
 
+// GT: "Only produce the first N item output of each recipe" (byproducts past the machine's output slots are lost)
+function limitItemOutputs(items:RecipeInOut[], count:number):RecipeInOut[] {
+    let index = 0;
+    return items.filter(item => item.type != RecipeIoType.ItemOutput || index++ < count);
+}
+
+const maceratorOutputSlots = [1, 1, 2, 3]; // LV, MV, HV, EV; IV and above have 4
+
+const singleBlockMacerator:Machine = {
+    ...singleBlockMachine,
+    recipe: (recipe, choices, items) => limitItemOutputs(items, maceratorOutputSlots[recipe.voltageTier] ?? 4),
+};
+
 export function GetSingleBlockMachine(recipeType:RecipeType):Machine {
     if (recipeType.name == "Mass Fabrication")
         return singleBlockMachineWith22Overclock;
+    if (recipeType.name == "Macerator")
+        return singleBlockMacerator;
     return singleBlockMachine;
+}
+
+function steamMaceratorOutputs(recipe:RecipeModel, choices:{[key:string]:number}, items:RecipeInOut[]):RecipeInOut[] {
+    return IsRecipeType(recipe, "Macerator") ? limitItemOutputs(items, 1) : items;
 }
 
 function IsRecipeType(recipe:RecipeModel, type:string):boolean {
@@ -187,6 +206,7 @@ machines["Steam Compressor"] = machines["Steam Alloy Smelter"] = machines["Steam
     power: 0,
     parallels: 1,
     excludesRecipe: makeCompressorRecipeExcluder(0),
+    recipe: steamMaceratorOutputs,
     info: "Steam machine: Steam consumption not calculated",
 }
 
@@ -196,6 +216,7 @@ machines["High Pressure Steam Compressor"] = machines["High Pressure Steam Alloy
     power: 0,
     parallels: 1,
     excludesRecipe: makeCompressorRecipeExcluder(0),
+    recipe: steamMaceratorOutputs,
     info: "High pressure steam machine: Steam consumption not calculated",
 }
 
@@ -205,6 +226,7 @@ machines["Steam Squasher"] = machines["Steam Separator"] = machines["Steam Press
     power: 0,
     parallels: 8,
     excludesRecipe: makeCompressorRecipeExcluder(0),
+    recipe: steamMaceratorOutputs,
     info: "Steam multiblock machine: Steam consumption not calculated",
     choices: {
         pressure: {
