@@ -1109,7 +1109,7 @@ class DtpfCatalyst {
 }
 
 let DtpfCatalysts = [
-    new DtpfCatalyst(0, "Crude", "f:gregtech:exciteddtcc", 14_514_093, 0.125),
+    new DtpfCatalyst(0, "Crude", "f:gregtech:exciteddtcc", 14_514_983, 0.125),
     new DtpfCatalyst(1, "Prosaic", "f:gregtech:exciteddtpc", 66_768_460, 0.25),
     new DtpfCatalyst(2, "Resplendent", "f:gregtech:exciteddtrc", 269_326_451, 0.5),
     new DtpfCatalyst(3, "Exotic", "f:gregtech:exciteddtec", 1_073_007_393, 1.0),
@@ -1138,11 +1138,12 @@ machines["Dimensionally Transcendent Plasma Forge"] = {
             return StandardOverclocker.onlyNormal();
     },
     speed: 1,
-    power: (recipe, choices) => choices.convergence > 0 ? 0.5 : 1,
+    power: 1, // GT: convergence only enables perfect overclocks, EU/t is not reduced
     recipe: (recipe, choices, items) => {
         items = createEditableCopy(items);
 
         let discount = choices.convergence > 0 ? 0.5 : (choices.discount == 0 ? 0.0 : 0.5);
+        let appendedCatalyst: RecipeInOut | undefined;
 
         if (choices.convergence > 0) {
             // Logic based on https://github.com/GTNewHorizons/GT5-Unofficial/blob/bdfefcfc4f851a07303cfdde21c26767210ebf57/src/main/java/gregtech/common/tileentities/machines/multi/MTEPlasmaForge.java#L1035-L1041
@@ -1152,9 +1153,10 @@ machines["Dimensionally Transcendent Plasma Forge"] = {
             let durationTicks = (recipe.recipe?.gtRecipe?.durationTicks || 1) / Math.pow(4, recipe.overclockTiers);
             let requiredCatalystEu = (Math.pow(2, recipe.overclockTiers) - 1) * machineConsumption * durationTicks;
 
-            let catalyst = findDtpfCatalyst(items) || DtpfCatalysts[choices.catalyst];
+            let recipeCatalyst = findDtpfCatalyst(items);
+            let catalyst = recipeCatalyst || DtpfCatalysts[choices.catalyst];
 
-            let requiredCatalystLiters = requiredCatalystEu / catalyst.euPerLiter;
+            let requiredCatalystLiters = Math.floor(requiredCatalystEu / catalyst.euPerLiter); // int in GT
             let residueLiters = Math.floor(requiredCatalystLiters * catalyst.residuePerLiter);
 
             let transdimensionalAlignmentMatrixItem : RecipeInOut = {
@@ -1185,17 +1187,26 @@ machines["Dimensionally Transcendent Plasma Forge"] = {
             };
 
             items.push(transdimensionalAlignmentMatrixItem);
-            items.push(catalystFluid);
+            if (recipeCatalyst) {
+                // GT adds the extra catalyst to the recipe's own catalyst, then applies the discount
+                let existing = items.find(item => item.type == RecipeIoType.FluidInput && (item.goods as Fluid).id == catalyst.id)!;
+                existing.amount += requiredCatalystLiters;
+            } else {
+                // GT appends the chosen catalyst and halves it with integer division
+                catalystFluid.amount = Math.floor(requiredCatalystLiters / 2);
+                appendedCatalyst = catalystFluid;
+                items.push(catalystFluid);
+            }
             items.push(residueFluid);
         }
-        
+
         if (discount > 0.0) {
             for (let i=0; i<items.length; i++) {
                 let item = items[i];
-                if (item.type == RecipeIoType.FluidInput) {
+                if (item.type == RecipeIoType.FluidInput && item !== appendedCatalyst) {
                     let id = (item.goods as Fluid).id;
                     if (id in DtpfCatalystById) {
-                        item.amount *= (1-discount);
+                        item.amount = Math.round(item.amount * (1-discount));
                     }
                 }
             }

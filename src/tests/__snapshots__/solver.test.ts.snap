@@ -288,16 +288,16 @@ exports[`Solver Processing DTPF Convergence Catalyst Test.gtnh should process wi
     "id": "r~PXvO6_fCO7uQE421Cqqr-A==",
     "overclockFactor": 16.129032258064516,
     "overclockName": "Perfect OC x2",
-    "powerFactor": 0.496,
+    "powerFactor": 0.992,
     "recipesPerMinute": 12.90322581,
   },
   {
-    "crafterCount": 0.05547653724673203,
+    "crafterCount": 0.05547649167075164,
     "id": "r~-7U0f46CO-ulE9EVR5E1rA==",
     "overclockFactor": 204,
     "overclockName": "Can't overclock",
     "powerFactor": 10,
-    "recipesPerMinute": 135.80656318,
+    "recipesPerMinute": 135.80645161,
   },
 ]
 `;
@@ -309,7 +309,7 @@ exports[`Solver Processing DTPF Convergence Test.gtnh should process without err
     "id": "r~RG2BosO7PuSrOWlTPoRkvg==",
     "overclockFactor": 71.25,
     "overclockName": "Perfect OC x3",
-    "powerFactor": 0.44912280701754387,
+    "powerFactor": 0.8982456140350877,
     "recipesPerMinute": 150,
   },
   {
@@ -333,7 +333,7 @@ exports[`Solver Processing DTPF Convergence Test.gtnh should process without err
     "id": "r~wNYM12NpOKOirsoiRpH7Qw==",
     "overclockFactor": 300,
     "overclockName": "Perfect OC x4",
-    "powerFactor": 0.4266666666666667,
+    "powerFactor": 0.8533333333333334,
     "recipesPerMinute": 240,
   },
   {
@@ -349,7 +349,7 @@ exports[`Solver Processing DTPF Convergence Test.gtnh should process without err
     "id": "r~2qAAgMvVN1-Z5bTHtUbBWA==",
     "overclockFactor": 400,
     "overclockName": "Perfect OC x4",
-    "powerFactor": 0.32,
+    "powerFactor": 0.64,
     "recipesPerMinute": 1200,
   },
   {
@@ -357,7 +357,7 @@ exports[`Solver Processing DTPF Convergence Test.gtnh should process without err
     "id": "r~2qAAgMvVN1-Z5bTHtUbBWA==",
     "overclockFactor": 400,
     "overclockName": "Perfect OC x4",
-    "powerFactor": 0.32,
+    "powerFactor": 0.64,
     "recipesPerMinute": 1200,
   },
 ]
