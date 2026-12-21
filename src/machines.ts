@@ -188,7 +188,7 @@ machines["Steam Compressor"] = machines["Steam Alloy Smelter"] = machines["Steam
     info: "Steam machine: Steam consumption not calculated",
 }
 
-machines["High Pressure Steam Compressor"] = machines["High Pressure Alloy Smelter"] = machines["High Pressure Steam Extractor"] = machines["High Pressure Steam Furnace"] = machines["High Pressure Steam Forge Hammer"] = machines["High Pressure Steam Macerator"] = {
+machines["High Pressure Steam Compressor"] = machines["High Pressure Steam Alloy Smelter"] = machines["High Pressure Steam Extractor"] = machines["High Pressure Steam Furnace"] = machines["High Pressure Steam Forge Hammer"] = machines["High Pressure Steam Macerator"] = {
     overclocker: NullOverclocker.instance,
     speed: 1,
     power: 0,
@@ -420,7 +420,7 @@ function makeSpaceAssemblerRecipeExcluder(tier:number) {
     return (recipe:Recipe) => (recipe.gtRecipe?.MetadataByKey("space_elevator_module_tier") ?? 0) > tier;
 }
 
-machines["Space Assembler Module MK-I"] = {
+machines["Space Assembler Module Mk-I"] = {
     overclocker: StandardOverclocker.onlyNormal(),
     speed: 1,
     power: 1,
@@ -430,7 +430,7 @@ machines["Space Assembler Module MK-I"] = {
     info: "NOTE: overrides voltage tier"
 };
 
-machines["Space Assembler Module MK-II"] = {
+machines["Space Assembler Module Mk-II"] = {
     overclocker: StandardOverclocker.onlyNormal(),
     speed: 1,
     power: 1,
@@ -440,7 +440,7 @@ machines["Space Assembler Module MK-II"] = {
     info: "NOTE: overrides voltage tier"
 };
 
-machines["Space Assembler Module MK-III"] = {
+machines["Space Assembler Module Mk-III"] = {
     overclocker: StandardOverclocker.onlyNormal(),
     speed: 1,
     power: 1,
@@ -1181,7 +1181,7 @@ machines["Elemental Duplicator"] = {
     parallels: (recipe) => 8 * (recipe.voltageTier + 1),
 };
 
-machines["Research station"] = {
+machines["Research Station"] = {
     overclocker: StandardOverclocker.onlyNormal(),
     speed: 1,
     power: 1,
@@ -1320,7 +1320,7 @@ machines["COMET - Compact Cyclotron"] = {
     parallels: 1,
 };
 
-machines["Zhuhai - Fishing Port"] = {
+machines["Zhuhai Fishing Port"] = {
     overclocker: StandardOverclocker.onlyNormal(),
     speed: 1,
     power: 1,
@@ -1364,7 +1364,7 @@ machines["ExxonMobil Chemical Plant"] = {
     }
 };
 
-machines["Thorium Reactor [LFTR]"] = {
+machines["Liquid Fluoride Thorium Reactor"] = {
     overclocker: StandardOverclocker.onlyNormal(),
     speed: 1,
     power: 1,
@@ -1616,7 +1616,7 @@ machines["Draconic Evolution Fusion Crafter"] = {
     }
 };
 
-machines["Large Sifter Control Block"] = {
+machines["Large Sifter"] = {
     overclocker: StandardOverclocker.onlyNormal(),
     speed: 5,
     power: 0.75,
@@ -1645,7 +1645,7 @@ function makeFusionRecipeExcluder(tier:number) {
     };
 }
 
-machines["Fusion Control Computer Mark I"] = {
+machines["Fusion Control Computer Mk-I"] = {
     speed: 1,
     power: 1,
     parallels: 1,
@@ -1655,7 +1655,7 @@ machines["Fusion Control Computer Mark I"] = {
     info: "NOTE: overrides voltage tier"
 };
 
-machines["Fusion Control Computer Mark II"] = {
+machines["Fusion Control Computer Mk-II"] = {
     speed: 1,
     power: 1,
     parallels: 1,
@@ -1665,7 +1665,7 @@ machines["Fusion Control Computer Mark II"] = {
     info: "NOTE: overrides voltage tier"
 };
 
-machines["Fusion Control Computer Mark III"] = {
+machines["Fusion Control Computer Mk-III"] = {
     speed: 1,
     power: 1,
     parallels: 1,
@@ -1675,7 +1675,7 @@ machines["Fusion Control Computer Mark III"] = {
     info: "NOTE: overrides voltage tier"
 };
 
-machines["FusionTech MK IV"] = {
+machines["FusionTech Mk-IV"] = {
     speed: 1,
     power: 1,
     parallels: 1,
@@ -1685,7 +1685,7 @@ machines["FusionTech MK IV"] = {
     info: "NOTE: overrides voltage tier"
 };
 
-machines["FusionTech MK V"] = {
+machines["FusionTech Mk-V"] = {
     speed: 1,
     power: 1,
     parallels: 1,
@@ -1695,7 +1695,7 @@ machines["FusionTech MK V"] = {
     info: "NOTE: overrides voltage tier"
 };
 
-machines["Compact Fusion Computer MK-I Prototype"] = {
+machines["Compact Fusion Computer Mk-I"] = {
     speed: 1,
     power: 1,
     parallels: 64,
@@ -1710,7 +1710,7 @@ function getCompactFusionParallel(recipe:RecipeModel, tier:number) {
     return (1 + tier - fusionTier) * 64;
 }
 
-machines["Compact Fusion Computer MK-II"] = {
+machines["Compact Fusion Computer Mk-II"] = {
     speed: 1,
     power: 1,
     parallels: (recipe) => getCompactFusionParallel(recipe, 2),
@@ -1720,7 +1720,7 @@ machines["Compact Fusion Computer MK-II"] = {
     info: "NOTE: overrides voltage tier"
 };
 
-machines["Compact Fusion Computer MK-III"] = {
+machines["Compact Fusion Computer Mk-III"] = {
     speed: 1,
     power: 1,
     parallels: (recipe) => getCompactFusionParallel(recipe, 3),
@@ -1730,7 +1730,7 @@ machines["Compact Fusion Computer MK-III"] = {
     info: "NOTE: overrides voltage tier"
 };
 
-machines["Compact Fusion Computer MK-IV Prototype"] = {
+machines["Compact Fusion Computer Mk-IV"] = {
     speed: 1,
     power: 1,
     parallels: (recipe) => getCompactFusionParallel(recipe, 4),
@@ -1740,7 +1740,7 @@ machines["Compact Fusion Computer MK-IV Prototype"] = {
     info: "NOTE: overrides voltage tier"
 };
 
-machines["Compact Fusion Computer MK-V"] = {
+machines["Compact Fusion Computer Mk-V"] = {
     speed: 1,
     power: 1,
     parallels: (recipe) => getCompactFusionParallel(recipe, 5),
