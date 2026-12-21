@@ -111,6 +111,7 @@ export type Machine = {
     fixedVoltageTier?: MachineCoefficient<number>;
     excludesRecipe?: (recipe:Recipe) => boolean;
     roundAfterParallels?: boolean;
+    extraOverclocks?: MachineCoefficient<number>; // overclocks allowed above the voltage tier (still limited by available EU)
 }
 
 export function GetParameter<T>(coefficient: MachineCoefficient<T>, recipeModel:RecipeModel): T {
@@ -122,6 +123,7 @@ export function GetParameter<T>(coefficient: MachineCoefficient<T>, recipeModel:
 
 export type Choice = {
     description: string;
+    visible?: (choices:{[key:string]:number}) => boolean; // hidden choices keep their value
     choices?: string[];
     min?: number;
     max?: number;
@@ -227,12 +229,78 @@ machines["Mass Solidifier"] = {
     info: "Assumes max speed (300%)",
 };
 
+const ExoFoundryModules = ["None", "Extra Casting Basins", "Streamlined Casters", "Power Efficient Subsystems", "Efficient Overclocking", "Universal Collapser", "Heliocast Reinforcement", "Hypercooler"];
+const enum ExoModule { None, CastingBasins, StreamlinedCasters, PowerEfficient, EfficientOC, UniversalCollapser, Heliocast, Hypercooler }
+const ExoFoundryCoolants = ["Super Coolant (+1 OC)", "SpaceTime (+2 OC)", "Molten Eternity (+3 OC)"];
+
+// Mirrors FoundryData.checkSolidifierModules in GT5-Unofficial (gregtech/common/tileentities/machines/multi/foundry)
+function exoFoundryStats(choices:{[key:string]:number}) {
+    const all = [choices.module1, choices.module2, choices.module3, choices.module4];
+    const firstEmpty = all.indexOf(ExoModule.None);
+    const modules = firstEmpty < 0 ? all : all.slice(0, firstEmpty); // slots after an empty one are hidden in the UI
+    const has = (m:ExoModule) => modules.includes(m);
+    const count = (m:ExoModule) => modules.filter(x => x == m).length;
+    let speedAdd = 0, speedMul = 1, euAdd = 0, euMul = 1, parallelAdd = 0, ocAdd = 0;
+    parallelAdd += 12 * count(ExoModule.CastingBasins);
+    speedAdd += 1.5 * count(ExoModule.StreamlinedCasters);
+    for (let i = 0; i < count(ExoModule.PowerEfficient); i++) { euAdd -= 0.1; euMul *= 0.8; }
+    if (has(ExoModule.EfficientOC)) ocAdd += 0.4; // unique module
+    if (has(ExoModule.UniversalCollapser)) { euMul *= 4; speedMul *= 4; } // unique module
+    // Pairs
+    if (has(ExoModule.StreamlinedCasters) && has(ExoModule.CastingBasins)) { speedAdd += 0.8; parallelAdd += 8; }
+    if (has(ExoModule.PowerEfficient) && has(ExoModule.EfficientOC)) { ocAdd += 0.1; euAdd -= 0.5; }
+    const endPair = has(ExoModule.Hypercooler) && has(ExoModule.UniversalCollapser);
+    if (endPair) { euMul *= 2; speedMul *= 2; }
+    const hypercooler = has(ExoModule.Hypercooler);
+    const eternityBlocked = hypercooler && choices.coolant == 2 && !endPair;
+    return {
+        speed: (1.5 + speedAdd) * speedMul,
+        power: (1 + euAdd) * euMul,
+        parallels: 16 + parallelAdd,
+        ocDivisor: 2 + ocAdd,
+        extraOverclocks: hypercooler && !eternityBlocked ? choices.coolant + 1 : 0,
+        unlocksHighTier: has(ExoModule.UniversalCollapser) || has(ExoModule.Heliocast),
+        randomHeliocast: count(ExoModule.Heliocast) >= 3,
+        eternityBlocked,
+    };
+}
+
+const exoModuleChoice = (n:number):Choice => ({description: `Module ${n}`, choices: ExoFoundryModules,
+    visible: (choices) => n == 1 || choices[`module${n - 1}`] != ExoModule.None});
+
 machines["Exo-Foundry"] = {
-    overclocker: StandardOverclocker.onlyNormal(),
-    speed: 1.5,
-    power: 1,
-    parallels: (recipe) => (recipe.voltageTier + 1) * 16,
-    info: "Base stats without modules",
+    overclocker: (recipe, choices) => {
+        const divisor = exoFoundryStats(choices).ocDivisor;
+        return new OverclockerFromClosure((recipeModel, overclockTiers) => {
+            if (overclockTiers <= 0)
+                return {overclockSpeed: 1, overclockPower: 1, perfectOverclocks: 0, overclockName: ""};
+            return {
+                overclockSpeed: Math.pow(divisor, overclockTiers),
+                overclockPower: Math.pow(4 / divisor, overclockTiers),
+                perfectOverclocks: 0,
+                overclockName: divisor == 2 ? `OC x${overclockTiers}` : `${Math.round(divisor * 10) / 10}/4 OC x${overclockTiers}`,
+            };
+        });
+    },
+    speed: (recipe, choices) => exoFoundryStats(choices).speed,
+    power: (recipe, choices) => exoFoundryStats(choices).power,
+    parallels: (recipe, choices) => (recipe.voltageTier + 1) * exoFoundryStats(choices).parallels,
+    extraOverclocks: (recipe, choices) => exoFoundryStats(choices).extraOverclocks,
+    choices: {
+        module1: exoModuleChoice(1), module2: exoModuleChoice(2), module3: exoModuleChoice(3), module4: exoModuleChoice(4),
+        coolant: {description: "Hypercooler Coolant", choices: ExoFoundryCoolants, visible: (choices) => [choices.module1, choices.module2, choices.module3, choices.module4].includes(ExoModule.Hypercooler)},
+    },
+    info: (recipe, choices) => {
+        const stats = exoFoundryStats(choices);
+        const notes:string[] = [];
+        if ((recipe.recipe?.gtRecipe?.voltageTier ?? 0) >= TIER_UIV && !stats.unlocksHighTier)
+            notes.push("UIV+ recipes need Universal Collapser or Heliocast Reinforcement!");
+        if (stats.eternityBlocked)
+            notes.push("Eternity coolant needs Hypercooler + Universal Collapser!");
+        if (stats.randomHeliocast)
+            notes.push("Random Heliocast bonuses not calculated");
+        return notes.join(" ");
+    },
 };
 
 machines["Industrial 3D Copying Machine"] = {

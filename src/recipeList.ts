@@ -652,7 +652,7 @@ export class RecipeList {
 
         // Render machine choices if they exist
         if (machineInfo.choices) {
-            const choicesHtml = Object.entries(machineInfo.choices).map(([key, choice]) => {
+            const choicesHtml = Object.entries(machineInfo.choices).filter(([key, choice]) => !choice.visible || choice.visible(recipeModel.choices)).map(([key, choice]) => {
                 const currentValue = recipeModel.choices[key] ?? choice.min ?? 0;
                 let inputHtml = '';
                 
