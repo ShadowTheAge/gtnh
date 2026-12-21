@@ -197,7 +197,7 @@ machines["High Pressure Steam Compressor"] = machines["High Pressure Steam Alloy
     info: "High pressure steam machine: Steam consumption not calculated",
 }
 
-machines["Steam Squasher"] = machines["Steam Separator"] = machines["Steam Presser"] = machines["Steam Grinder"] = machines["Steam Purifier"] = machines["Steam Blender"] = {
+machines["Steam Squasher"] = machines["Steam Separator"] = machines["Steam Presser"] = machines["Steam Grinder"] = machines["Steam Purifier"] = machines["Steam Blender"] = machines["Steam Fuser"] = machines["Steam Hearth"] = {
     overclocker: NullOverclocker.instance,
     speed: (recipe, choices) => choices.pressure == 1 ? 1.25 : 0.625,
     power: 0,
@@ -211,6 +211,45 @@ machines["Steam Squasher"] = machines["Steam Separator"] = machines["Steam Press
         },
     },
 }
+
+machines["Coke Oven"] = {
+    overclocker: NullOverclocker.instance,
+    speed: 1,
+    power: 0,
+    parallels: 1,
+};
+
+machines["Mass Solidifier"] = {
+    overclocker: StandardOverclocker.onlyNormal(),
+    speed: 3, // 100%, +5% per second while active, max 300%
+    power: 0.8,
+    parallels: (recipe) => (recipe.voltageTier + 1) * 10,
+    info: "Assumes max speed (300%)",
+};
+
+machines["Exo-Foundry"] = {
+    overclocker: StandardOverclocker.onlyNormal(),
+    speed: 1.5,
+    power: 1,
+    parallels: (recipe) => (recipe.voltageTier + 1) * 16,
+    info: "Base stats without modules",
+};
+
+machines["Industrial 3D Copying Machine"] = {
+    overclocker: StandardOverclocker.onlyNormal(),
+    speed: 3,
+    power: 0.75,
+    parallels: (recipe) => (recipe.voltageTier + 1) * 16,
+};
+
+machines["L.A.T.E.X."] = {
+    overclocker: StandardOverclocker.onlyNormal(),
+    speed: 2,
+    power: 0.85,
+    parallels: (recipe, choices) => (recipe.voltageTier + 1) * 8 * (choices.singularity == 1 ? 2 : 1),
+    choices: {singularity: {description: "Elastic Singularity", choices: ["No", "Yes"]}},
+    info: "Rubber discount not calculated",
+};
 
 machines["Large Electric Compressor"] = {
     overclocker: StandardOverclocker.onlyNormal(),
