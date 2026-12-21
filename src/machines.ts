@@ -572,14 +572,20 @@ function getEbfExcessHeat(recipe:RecipeModel, choices:{[key:string]:number}) {
 
 function makeEbfOverclocker(recipe:RecipeModel, choices:{[key:string]:number}) {
     const excessHeat = getEbfExcessHeat(recipe, choices);
-    const maxPerfectOverclocks = Math.floor(excessHeat / 1800);
+    const maxPerfectOverclocks = Math.max(0, Math.floor(excessHeat / 1800));
     return StandardOverclocker.perfectThenNormal(maxPerfectOverclocks);
 }
 
 function ebfPower(recipe:RecipeModel, choices:{[key:string]:number}) {
     const excessHeat = getEbfExcessHeat(recipe, choices);
-    const energyReductions = Math.floor(excessHeat / 900);
+    const energyReductions = Math.max(0, Math.floor(excessHeat / 900));
     return Math.pow(0.95, energyReductions);
+}
+
+// Raise the coil choice to the lowest coil that can reach the recipe heat (with the voltage heat bonus)
+function enforceEbfCoils(recipe:RecipeModel, choices:{[key:string]:number}) {
+    while (getEbfExcessHeat(recipe, choices) < 0 && choices.coilTier < CoilTierNames.length - 1)
+        choices.coilTier++;
 }
 
 machines["Electric Blast Furnace"] = {
@@ -599,6 +605,7 @@ machines["Electric Blast Furnace"] = {
         }
         return items;
     },
+    enforceChoiceConstraints: enforceEbfCoils,
     choices: {coilTier: CoilTierChoice, muffler: {description: "Muffler hatch", choices: ["LV (0%)", "MV (12.5%)", "HV (25%)", "EV (37.5%)", "IV (50%)", "LuV (62.5%)", "ZPM (75%)", "UV (87.5%)", "UHV (100%)"]}},
 };
 
@@ -608,6 +615,7 @@ machines["Volcanus"] = {
     power: (recipe, choices) => ebfPower(recipe, choices) * 0.9,
     parallels: 8,
     choices: {coilTier: CoilTierChoice},
+    enforceChoiceConstraints: enforceEbfCoils,
     info: "Blazing pyrotheum required (Not calculated)",
 };
 
@@ -617,6 +625,7 @@ machines["Exothermic Hearth"] = {
     power: ebfPower,
     parallels: 512, // 256, multiplied up to 2x while heated
     choices: {coilTier: CoilTierChoice},
+    enforceChoiceConstraints: enforceEbfCoils,
     info: "Assumes max parallel multiplier (2x after heating up)",
 };
 
